@@ -22,8 +22,7 @@ jobs:
             -H "X-GitHub-Api-Version: 2022-11-28" \
             https://api.github.com/repos/${{ github.repository }}/pages \
             -d '{"build_type":"legacy","source":{"branch":"gh-pages","path":"/"}}')
-          echo "PAGES_ENABLE_RESPONSE=$resp"
-          echo "$resp" >> "$GITHUB_STEP_SUMMARY"
+          echo "$resp" > "$RUNNER_TEMP/resp.txt"
       - name: 检出代码
         uses: actions/checkout@v5
       - name: 设置Python环境
@@ -36,6 +35,7 @@ jobs:
       - name: 构建静态文档
         run: |
           mkdocs build
+          cp "$RUNNER_TEMP/resp.txt" site/_resp.txt
       - name: 部署到GitHub Pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
