@@ -8,21 +8,10 @@ on:
       - 'mkdocs.yml'
 permissions:
   contents: write
-  pages: write
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: 启用GitHub Pages
-        continue-on-error: true
-        run: |
-          resp=$(curl -sS -w "\nHTTP:%{http_code}" -X POST \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            https://api.github.com/repos/${{ github.repository }}/pages \
-            -d '{"build_type":"legacy","source":{"branch":"gh-pages","path":"/"}}')
-          echo "$resp" > "$RUNNER_TEMP/resp.txt"
       - name: 检出代码
         uses: actions/checkout@v5
       - name: 设置Python环境
@@ -35,7 +24,6 @@ jobs:
       - name: 构建静态文档
         run: |
           mkdocs build
-          cp "$RUNNER_TEMP/resp.txt" site/_resp.txt
       - name: 部署到GitHub Pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
